@@ -5,9 +5,9 @@ namespace EmployeeBackend.Models
     public class Cabang
     {
         [Key]
-        public string KodeCabang { get; set; }
-        public string NamaCabang { get; set; }
-        public string AlamatCabang { get; set; }
-        public string NomorTeleponCabang { get; set; }
+        public string KodeCabang { get; set; } = string.Empty;
+        public string NamaCabang { get; set; } = string.Empty;
+        public string AlamatCabang { get; set; } = string.Empty;
+        public string NomorTeleponCabang { get; set; } = string.Empty;
     }
 }

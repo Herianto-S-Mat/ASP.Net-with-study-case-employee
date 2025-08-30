@@ -1,6 +1,5 @@
-using EmployeeBackend.Data;
+using EmployeeBackend.Interfaces.Services;
 using EmployeeBackend.Models;
-using Microsoft.EntityFrameworkCore;
 
 namespace EmployeeBackend.Endpoints;
 
@@ -8,48 +7,41 @@ public static class PegawaiEndpoints
 {
     public static void MapPegawaiEndpoints(this WebApplication app)
     {
-        app.MapGet("/api/pegawais", async (DataContext context) =>
+        app.MapGet("/api/pegawais", async (IPegawaiService service) =>
         {
-            return await context.Pegawais.Include(p => p.Cabang).Include(p => p.Jabatan).ToListAsync();
+            return await service.GetAllPegawaisAsync();
         });
 
-        app.MapGet("/api/pegawais/{id}", async (DataContext context, string id) =>
+        app.MapGet("/api/pegawais/{id}", async (IPegawaiService service, string id) =>
         {
-            return await context.Pegawais.Include(p => p.Cabang).Include(p => p.Jabatan).FirstOrDefaultAsync(p => p.KodePegawai == id) is Pegawai pegawai
-                ? Results.Ok(pegawai)
-                : Results.NotFound();
+            var pegawai = await service.GetPegawaiByIdAsync(id);
+            return pegawai is not null ? Results.Ok(pegawai) : Results.NotFound();
         });
 
-        app.MapPost("/api/pegawais", async (DataContext context, Pegawai pegawai) =>
+        app.MapPost("/api/pegawais", async (IPegawaiService service, Pegawai pegawai) =>
         {
-            context.Pegawais.Add(pegawai);
-            await context.SaveChangesAsync();
-            return Results.Created($"/api/pegawais/{pegawai.KodePegawai}", pegawai);
+            var createdPegawai = await service.CreatePegawaiAsync(pegawai);
+            return Results.Created($"/api/pegawais/{createdPegawai.KodePegawai}", createdPegawai);
         });
 
-        app.MapPut("/api/pegawais/{id}", async (DataContext context, string id, Pegawai inputPegawai) =>
+        app.MapPut("/api/pegawais/{id}", async (IPegawaiService service, string id, Pegawai pegawai) =>
         {
-            var pegawai = await context.Pegawais.FindAsync(id);
-            if (pegawai is null) return Results.NotFound();
-
-            pegawai.NamaPegawai = inputPegawai.NamaPegawai;
-            pegawai.KodeCabang = inputPegawai.KodeCabang;
-            pegawai.KodeJabatan = inputPegawai.KodeJabatan;
-            pegawai.TanggalMulaiKontrak = inputPegawai.TanggalMulaiKontrak;
-            pegawai.TanggalHabisKontrak = inputPegawai.TanggalHabisKontrak;
-
-            await context.SaveChangesAsync();
-            return Results.NoContent();
+            try
+            {
+                await service.UpdatePegawaiAsync(id, pegawai);
+                return Results.NoContent();
+            }
+            catch (Exception e)
+            {
+                return Results.NotFound(e.Message);
+            }
         });
 
-        app.MapDelete("/api/pegawais/{id}", async (DataContext context, string id) =>
+        app.MapDelete("/api/pegawais/{id}", async (IPegawaiService service, string id) =>
         {
-            var pegawai = await context.Pegawais.FindAsync(id);
-            if (pegawai is null) return Results.NotFound();
-
-            context.Pegawais.Remove(pegawai);
-            await context.SaveChangesAsync();
-            return Results.NoContent();
+            var success = await service.DeletePegawaiAsync(id);
+            return success ? Results.NoContent() : Results.NotFound();
         });
     }
 }
+

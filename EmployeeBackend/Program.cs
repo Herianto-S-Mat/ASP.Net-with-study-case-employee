@@ -1,5 +1,9 @@
 using EmployeeBackend.Data;
 using EmployeeBackend.Endpoints;
+using EmployeeBackend.Interfaces;
+using EmployeeBackend.Interfaces.Services;
+using EmployeeBackend.Repositories;
+using EmployeeBackend.Services;
 using Microsoft.EntityFrameworkCore;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -9,6 +13,18 @@ builder.Services.AddDbContext<DataContext>(options =>
 {
     options.UseInMemoryDatabase("EmployeeDb");
 });
+
+// Register repositories
+builder.Services.AddScoped<IJabatanRepository, JabatanRepository>();
+builder.Services.AddScoped<ICabangRepository, CabangRepository>();
+builder.Services.AddScoped<IPegawaiRepository, PegawaiRepository>();
+
+// Register services
+builder.Services.AddScoped<IJabatanService, JabatanService>();
+builder.Services.AddScoped<ICabangService, CabangService>();
+builder.Services.AddScoped<IPegawaiService, PegawaiService>();
+
+
 // Learn more about configuring Swagger/OpenAPI at https://aka.ms/aspnetcore/swashbuckle
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();

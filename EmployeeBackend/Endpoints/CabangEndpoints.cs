@@ -1,6 +1,5 @@
-using EmployeeBackend.Data;
+using EmployeeBackend.Interfaces.Services;
 using EmployeeBackend.Models;
-using Microsoft.EntityFrameworkCore;
 
 namespace EmployeeBackend.Endpoints;
 
@@ -8,46 +7,40 @@ public static class CabangEndpoints
 {
     public static void MapCabangEndpoints(this WebApplication app)
     {
-        app.MapGet("/api/cabangs", async (DataContext context) =>
+        app.MapGet("/api/cabangs", async (ICabangService service) =>
         {
-            return await context.Cabangs.ToListAsync();
+            return await service.GetAllCabangsAsync();
         });
 
-        app.MapGet("/api/cabangs/{id}", async (DataContext context, string id) =>
+        app.MapGet("/api/cabangs/{id}", async (ICabangService service, string id) =>
         {
-            return await context.Cabangs.FindAsync(id) is Cabang cabang
-                ? Results.Ok(cabang)
-                : Results.NotFound();
+            var cabang = await service.GetCabangByIdAsync(id);
+            return cabang is not null ? Results.Ok(cabang) : Results.NotFound();
         });
 
-        app.MapPost("/api/cabangs", async (DataContext context, Cabang cabang) =>
+        app.MapPost("/api/cabangs", async (ICabangService service, Cabang cabang) =>
         {
-            context.Cabangs.Add(cabang);
-            await context.SaveChangesAsync();
-            return Results.Created($"/api/cabangs/{cabang.KodeCabang}", cabang);
+            var createdCabang = await service.CreateCabangAsync(cabang);
+            return Results.Created($"/api/cabangs/{createdCabang.KodeCabang}", createdCabang);
         });
 
-        app.MapPut("/api/cabangs/{id}", async (DataContext context, string id, Cabang inputCabang) =>
+        app.MapPut("/api/cabangs/{id}", async (ICabangService service, string id, Cabang cabang) =>
         {
-            var cabang = await context.Cabangs.FindAsync(id);
-            if (cabang is null) return Results.NotFound();
-
-            cabang.NamaCabang = inputCabang.NamaCabang;
-            cabang.AlamatCabang = inputCabang.AlamatCabang;
-            cabang.NomorTeleponCabang = inputCabang.NomorTeleponCabang;
-
-            await context.SaveChangesAsync();
-            return Results.NoContent();
+            try
+            {
+                await service.UpdateCabangAsync(id, cabang);
+                return Results.NoContent();
+            }
+            catch (Exception e)
+            {
+                return Results.NotFound(e.Message);
+            }
         });
 
-        app.MapDelete("/api/cabangs/{id}", async (DataContext context, string id) =>
+        app.MapDelete("/api/cabangs/{id}", async (ICabangService service, string id) =>
         {
-            var cabang = await context.Cabangs.FindAsync(id);
-            if (cabang is null) return Results.NotFound();
-
-            context.Cabangs.Remove(cabang);
-            await context.SaveChangesAsync();
-            return Results.NoContent();
+            var success = await service.DeleteCabangAsync(id);
+            return success ? Results.NoContent() : Results.NotFound();
         });
     }
 }

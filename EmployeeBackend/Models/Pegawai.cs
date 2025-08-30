@@ -7,14 +7,14 @@ namespace EmployeeBackend.Models
     public class Pegawai
     {
         [Key]
-        public string KodePegawai { get; set; }
-        public string NamaPegawai { get; set; }
-        public string KodeCabang { get; set; }
+        public string KodePegawai { get; set; } = string.Empty;
+        public string NamaPegawai { get; set; } = string.Empty;
+        public string KodeCabang { get; set; } = string.Empty;
         [ForeignKey("KodeCabang")]
-        public Cabang Cabang { get; set; }
-        public string KodeJabatan { get; set; }
+        public Cabang Cabang { get; set; } = null!;
+        public string KodeJabatan { get; set; } = string.Empty;
         [ForeignKey("KodeJabatan")]
-        public Jabatan Jabatan { get; set; }
+        public Jabatan Jabatan { get; set; } = null!;
         public DateTime TanggalMulaiKontrak { get; set; }
         public DateTime TanggalHabisKontrak { get; set; }
     }
