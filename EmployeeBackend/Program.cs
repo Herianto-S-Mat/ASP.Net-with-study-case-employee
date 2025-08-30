@@ -4,6 +4,7 @@ using EmployeeBackend.Interfaces;
 using EmployeeBackend.Interfaces.Services;
 using EmployeeBackend.Repositories;
 using EmployeeBackend.Services;
+using EmployeeBackend.Middleware;
 using Microsoft.EntityFrameworkCore;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -38,10 +39,22 @@ if (app.Environment.IsDevelopment())
     app.UseSwaggerUI();
 }
 
+app.UseMiddleware<ErrorHandlerMiddleware>();
+
 app.UseHttpsRedirection();
 
 app.MapJabatanEndpoints();
 app.MapCabangEndpoints();
 app.MapPegawaiEndpoints();
+
+app.MapFallback(async context =>
+{
+    context.Response.StatusCode = StatusCodes.Status404NotFound;
+    context.Response.ContentType = "application/json";
+    await context.Response.WriteAsJsonAsync(new
+    {
+        message = "Endpoint not found"
+    });
+});
 
 app.Run();

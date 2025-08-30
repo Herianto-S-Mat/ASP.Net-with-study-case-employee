@@ -1,6 +1,8 @@
 using EmployeeBackend.Interfaces;
 using EmployeeBackend.Interfaces.Services;
 using EmployeeBackend.Models;
+using EmployeeBackend.DTOs;
+using EmployeeBackend.Utils;
 
 namespace EmployeeBackend.Services;
 
@@ -13,33 +15,67 @@ public class JabatanService : IJabatanService
         _jabatanRepository = jabatanRepository;
     }
 
-    public async Task<IEnumerable<Jabatan>> GetAllJabatansAsync()
+    public async Task<IEnumerable<JabatanResponseDto>> GetAllJabatansAsync()
     {
-        return await _jabatanRepository.GetAllAsync();
+        var jabatans = await _jabatanRepository.GetAllAsync();
+        return jabatans.Select(j => new JabatanResponseDto
+        {
+            Kode = j.Kode,
+            Nama = j.Nama,
+            Deskripsi = j.Deskripsi
+        });
     }
 
-    public async Task<Jabatan?> GetJabatanByIdAsync(string id)
+    public async Task<JabatanResponseDto?> GetJabatanByIdAsync(string id)
     {
-        return await _jabatanRepository.GetByIdAsync(id);
+        var jabatan = await _jabatanRepository.GetByIdAsync(id);
+        if (jabatan == null) return null;
+
+        return new JabatanResponseDto
+        {
+            Kode = jabatan.Kode,
+            Nama = jabatan.Nama,
+            Deskripsi = jabatan.Deskripsi
+        };
     }
 
-    public async Task<Jabatan> CreateJabatanAsync(Jabatan jabatan)
+    public async Task<JabatanResponseDto> CreateJabatanAsync(JabatanRequestDto jabatanRequestDto)
     {
+        var jabatan = new Jabatan
+        {
+            Kode = IdGenerator.GenerateId("JBT-", 2), // Generate ID
+            Nama = jabatanRequestDto.Nama,
+            Deskripsi = jabatanRequestDto.Deskripsi
+        };
+
         await _jabatanRepository.AddAsync(jabatan);
         await _jabatanRepository.SaveChangesAsync();
-        return jabatan;
+
+        return new JabatanResponseDto
+        {
+            Kode = jabatan.Kode,
+            Nama = jabatan.Nama,
+            Deskripsi = jabatan.Deskripsi
+        };
     }
 
-    public async Task UpdateJabatanAsync(string id, Jabatan jabatan)
+    public async Task<JabatanResponseDto> UpdateJabatanAsync(string id, JabatanRequestDto jabatanRequestDto)
     {
         var existingJabatan = await _jabatanRepository.GetByIdAsync(id);
         if (existingJabatan == null) throw new Exception("Jabatan not found");
 
-        existingJabatan.NamaJabatan = jabatan.NamaJabatan;
-        existingJabatan.DeskripsiJabatan = jabatan.DeskripsiJabatan;
+        existingJabatan.Nama = jabatanRequestDto.Nama;
+        existingJabatan.Deskripsi = jabatanRequestDto.Deskripsi;
 
         _jabatanRepository.Update(existingJabatan);
         await _jabatanRepository.SaveChangesAsync();
+
+        return new JabatanResponseDto
+        {
+            Kode = existingJabatan.Kode,
+            Nama = existingJabatan.Nama,
+            Deskripsi = existingJabatan.Deskripsi
+        };
     }
 
     public async Task<bool> DeleteJabatanAsync(string id)

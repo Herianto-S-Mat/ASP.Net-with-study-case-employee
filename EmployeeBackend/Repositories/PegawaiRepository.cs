@@ -24,6 +24,13 @@ public class PegawaiRepository : Repository<Pegawai>, IPegawaiRepository
         return await _context.Pegawais
             .Include(p => p.Cabang)
             .Include(p => p.Jabatan)
-            .FirstOrDefaultAsync(p => p.KodePegawai == (string)id);
+            .FirstOrDefaultAsync(p => p.Kode == (string)id);
     }
+
+    public async Task<bool> ExistsByNameAsync(string nama, string? excludeId = null)
+    {
+        return await _context.Pegawais
+            .AnyAsync(p => p.Nama == nama && (excludeId == null || p.Kode != excludeId));
+    }
+
 }

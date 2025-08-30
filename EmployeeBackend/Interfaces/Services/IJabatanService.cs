@@ -1,12 +1,13 @@
 using EmployeeBackend.Models;
+using EmployeeBackend.DTOs;
 
 namespace EmployeeBackend.Interfaces.Services;
 
 public interface IJabatanService
 {
-    Task<IEnumerable<Jabatan>> GetAllJabatansAsync();
-    Task<Jabatan?> GetJabatanByIdAsync(string id);
-    Task<Jabatan> CreateJabatanAsync(Jabatan jabatan);
-    Task UpdateJabatanAsync(string id, Jabatan jabatan);
+    Task<IEnumerable<JabatanResponseDto>> GetAllJabatansAsync();
+    Task<JabatanResponseDto?> GetJabatanByIdAsync(string id);
+    Task<JabatanResponseDto> CreateJabatanAsync(JabatanRequestDto jabatanRequestDto);
+    Task<JabatanResponseDto> UpdateJabatanAsync(string id, JabatanRequestDto jabatanRequestDto);
     Task<bool> DeleteJabatanAsync(string id);
 }
