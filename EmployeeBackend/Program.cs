@@ -24,6 +24,7 @@ builder.Services.AddScoped<IPegawaiRepository, PegawaiRepository>();
 builder.Services.AddScoped<IJabatanService, JabatanService>();
 builder.Services.AddScoped<ICabangService, CabangService>();
 builder.Services.AddScoped<IPegawaiService, PegawaiService>();
+builder.Services.AddScoped<IExcelService, ExcelService>();
 
 
 // Learn more about configuring Swagger/OpenAPI at https://aka.ms/aspnetcore/swashbuckle
@@ -42,10 +43,10 @@ if (app.Environment.IsDevelopment())
 app.UseMiddleware<ErrorHandlerMiddleware>();
 
 app.UseHttpsRedirection();
-
 app.MapJabatanEndpoints();
 app.MapCabangEndpoints();
 app.MapPegawaiEndpoints();
+app.MapExcelEndpoints();
 
 app.MapFallback(async context =>
 {

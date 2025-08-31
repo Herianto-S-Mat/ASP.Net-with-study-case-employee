@@ -4,5 +4,6 @@ namespace EmployeeBackend.Interfaces;
 
 public interface IJabatanRepository : IRepository<Jabatan>
 {
-    // Specific methods for Jabatan can be added here later
+    Task<bool> ExistsAsync(string kode);
+    Task<bool> ExistsByNameAsync(string nama, string? excludeId = null);
 }

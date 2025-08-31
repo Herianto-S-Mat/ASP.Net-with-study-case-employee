@@ -8,10 +8,12 @@ namespace EmployeeFrontend.Services
     public class ExcelService : IExcelService
     {
         private readonly HttpClient _httpClient;
+        private readonly IHttpContextAccessor _httpContextAccessor;
 
-        public ExcelService(HttpClient httpClient)
+        public ExcelService(HttpClient httpClient, IHttpContextAccessor httpContextAccessor)
         {
             _httpClient = httpClient;
+            _httpContextAccessor = httpContextAccessor;
             // Base address for your backend API
             _httpClient.BaseAddress = new System.Uri("http://localhost:5000/api/"); // TODO: Replace with actual backend API base URL
         }
@@ -23,6 +25,9 @@ namespace EmployeeFrontend.Services
                 var fileContent = new StreamContent(file.OpenReadStream());
                 fileContent.Headers.ContentType = new MediaTypeHeaderValue(file.ContentType);
                 content.Add(fileContent, "file", file.FileName);
+
+                var token = _httpContextAccessor.HttpContext.Request.Form["__RequestVerificationToken"].ToString();
+                content.Add(new StringContent(token), "__RequestVerificationToken");
 
                 var response = await _httpClient.PostAsync("upload/pegawai", content); // TODO: Replace with actual backend endpoint
                 return response.IsSuccessStatusCode;
@@ -36,6 +41,9 @@ namespace EmployeeFrontend.Services
                 var fileContent = new StreamContent(file.OpenReadStream());
                 fileContent.Headers.ContentType = new MediaTypeHeaderValue(file.ContentType);
                 content.Add(fileContent, "file", file.FileName);
+                
+                var token = _httpContextAccessor.HttpContext.Request.Form["__RequestVerificationToken"].ToString();
+                content.Add(new StringContent(token), "__RequestVerificationToken");
 
                 var response = await _httpClient.PostAsync("upload/jabatan", content); // TODO: Replace with actual backend endpoint
                 return response.IsSuccessStatusCode;

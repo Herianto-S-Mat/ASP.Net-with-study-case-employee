@@ -33,4 +33,8 @@ public class PegawaiRepository : Repository<Pegawai>, IPegawaiRepository
             .AnyAsync(p => p.Nama == nama && (excludeId == null || p.Kode != excludeId));
     }
 
+    public async Task<bool> ExistsAsync(string kode)
+    {
+        return await _context.Pegawais.AnyAsync(p => p.Kode == kode);
+    }
 }
