@@ -135,7 +135,7 @@ namespace EmployeeBackend.Services
 
                     result.SuccessfulImports.Add(new Jabatan
                     {
-                        Kode = IdGenerator.GenerateId("JB", 8),
+                        Kode = IdGenerator.GenerateId("JBT-", 2),
                         Nama = dto.Nama,
                         Deskripsi = dto.Deskripsi
                     });
@@ -189,7 +189,7 @@ namespace EmployeeBackend.Services
 
                     result.SuccessfulImports.Add(new Cabang
                     {
-                        Kode = IdGenerator.GenerateId("CB", 8),
+                        Kode = IdGenerator.GenerateId("CBG-", 3),
                         Nama = dto.Nama,
                         Alamat = dto.Alamat,
                         NomorTelepon = dto.NomorTelepon
