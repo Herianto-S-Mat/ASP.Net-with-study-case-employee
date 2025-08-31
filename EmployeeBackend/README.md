@@ -9,6 +9,8 @@ This project is the backend API for managing employee data. It provides various 
 *   **Database:** Entity Framework Core with SQL Server
 *   **API Documentation:** Swagger/OpenAPI
 *   **ID Generation:** NanoId
+*   **Excel Reading:** ExcelDataReader.DataSet
+*   **Excel Writing:** EPPlus
 
 ## Prerequisites
 
@@ -95,7 +97,7 @@ Follow these steps to run the Employee Backend application:
 
 6.  Once the application is running, the API documentation (Swagger UI) will typically be available at:
 
-    `https://localhost:<port>/swagger` (e.g., `https://localhost:7001/swagger`)
+    `https://localhost:<port>/swagger` (e.g., `https://localhost:7130/swagger` or `http://localhost:5014/swagger`)
 
     The exact port number will be displayed in the console when you run the application. You can also find it in `Properties/launchSettings.json`.
 
@@ -106,5 +108,12 @@ The application exposes endpoints for:
 *   **Jabatan (Positions)**
 *   **Cabang (Branches)**
 *   **Pegawai (Employees)**
+*   **Excel Import/Export**
+    *   `POST /api/excel/upload/pegawai` - Uploads employee data from an Excel file.
+    *   `POST /api/excel/upload/jabatan` - Uploads position data from an Excel file.
+    *   `POST /api/excel/upload/cabang` - Uploads branch data from an Excel file.
+    *   `GET /api/excel/download/pegawai` - Downloads employee data to an Excel file.
+    *   `GET /api/excel/download/jabatan` - Downloads position data to an Excel file.
+    *   `GET /api/excel/download/cabang` - Downloads branch data to an Excel file.
 
 Refer to the Swagger UI for detailed information on available endpoints, request/response models, and try-out functionality.
