@@ -1,6 +1,8 @@
 using Microsoft.AspNetCore.Mvc;
 using EmployeeFrontend.Models;
 using EmployeeFrontend.Services;
+using EmployeeFrontend.DTOs;
+using System.Text.Json;
 
 namespace EmployeeFrontend.Controllers;
 
@@ -153,15 +155,8 @@ public class JabatanController : Controller
             return RedirectToAction(nameof(Index));
         }
 
-        var success = await _excelService.UploadJabatanExcel(file);
-        if (success)
-        {
-            TempData["SuccessMessage"] = "Jabatan data uploaded successfully.";
-        }
-        else
-        {
-            TempData["ErrorMessage"] = "Failed to upload Jabatan data.";
-        }
+        var result = await _excelService.UploadJabatanExcel(file);
+        TempData["UploadResult"] = JsonSerializer.Serialize(result); // Store the result in TempData as JSON
         return RedirectToAction(nameof(Index));
     }
 
@@ -176,5 +171,4 @@ public class JabatanController : Controller
         }
         return File(fileBytes, "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", "Jabatan.xlsx");
     }
-}
 }

@@ -2,6 +2,8 @@ using Microsoft.AspNetCore.Mvc;
 using EmployeeFrontend.Models;
 using EmployeeFrontend.Services;
 using Microsoft.AspNetCore.Mvc.Rendering;
+using EmployeeFrontend.DTOs;
+using System.Text.Json;
 
 namespace EmployeeFrontend.Controllers;
 
@@ -161,15 +163,8 @@ public class PegawaiController : Controller
             return RedirectToAction(nameof(Index));
         }
 
-        var success = await _excelService.UploadPegawaiExcel(file);
-        if (success)
-        {
-            TempData["SuccessMessage"] = "Pegawai data uploaded successfully.";
-        }
-        else
-        {
-            TempData["ErrorMessage"] = "Failed to upload Pegawai data.";
-        }
+        var result = await _excelService.UploadPegawaiExcel(file);
+        TempData["UploadResult"] = JsonSerializer.Serialize(result); // Store the result in TempData as JSON
         return RedirectToAction(nameof(Index));
     }
 

@@ -1,19 +1,164 @@
 @model EmployeeFrontend.Models.HomeViewModel
 
-@{
+@using System.Text.Json;
+@using EmployeeFrontend.DTOs;
+@using EmployeeFrontend.Models;
+
+@{ 
     ViewData["Title"] = "Home Page";
 }
+
+<div class="container-fluid">
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success" role="alert">
+            @TempData["SuccessMessage"]
+        </div>
+    }
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="alert alert-danger" role="alert">
+            @TempData["ErrorMessage"]
+        </div>
+    }
+
+    @{ 
+        // Attempt to deserialize UploadResult for Pegawai
+        ExcelUploadResultDto<PegawaiViewModel>? pegawaiUploadResult = null;
+        if (TempData["UploadResultPegawai"] is string pegawaiUploadResultJson)
+        {
+            var options = new JsonSerializerOptions { PropertyNameCaseInsensitive = true };
+            pegawaiUploadResult = JsonSerializer.Deserialize<ExcelUploadResultDto<PegawaiViewModel>>(pegawaiUploadResultJson, options);
+        }
+
+        // Attempt to deserialize UploadResult for Jabatan
+        ExcelUploadResultDto<JabatanViewModel>? jabatanUploadResult = null;
+        if (TempData["UploadResultJabatan"] is string jabatanUploadResultJson)
+        {
+            var options = new JsonSerializerOptions { PropertyNameCaseInsensitive = true };
+            jabatanUploadResult = JsonSerializer.Deserialize<ExcelUploadResultDto<JabatanViewModel>>(jabatanUploadResultJson, options);
+        }
+
+        // Attempt to deserialize UploadResult for Cabang
+        ExcelUploadResultDto<CabangViewModel>? cabangUploadResult = null;
+        if (TempData["UploadResultCabang"] is string cabangUploadResultJson)
+        {
+            var options = new JsonSerializerOptions { PropertyNameCaseInsensitive = true };
+            cabangUploadResult = JsonSerializer.Deserialize<ExcelUploadResultDto<CabangViewModel>>(cabangUploadResultJson, options);
+        }
+    }
+
+    @if (pegawaiUploadResult != null)
+    {
+        @if (pegawaiUploadResult.SuccessfulImports != null && pegawaiUploadResult.SuccessfulImports.Any())
+        {
+            <div class="alert alert-success" role="alert">
+                <strong>Pegawai Upload Successful!</strong> @pegawaiUploadResult.SuccessfulImports.Count item(s) imported.
+            </div>
+        }
+
+        @if (pegawaiUploadResult.FailedImports != null && pegawaiUploadResult.FailedImports.Any())
+        {
+            <div class="alert alert-warning" role="alert">
+                <strong>Pegawai Upload with Warnings!</strong> @pegawaiUploadResult.FailedImports.Count item(s) failed to import.
+                <ul>
+                    @foreach (var error in pegawaiUploadResult.FailedImports)
+                    {
+                        <li>@error</li>
+                    }
+                </ul>
+            </div>
+        }
+
+        @if ((pegawaiUploadResult.SuccessfulImports == null || !pegawaiUploadResult.SuccessfulImports.Any()) && (pegawaiUploadResult.FailedImports == null || !pegawaiUploadResult.FailedImports.Any()))
+        {
+            <div class="alert alert-info" role="alert">
+                No Pegawai data imported or processed.
+            </div>
+        }
+    }
+
+    @if (jabatanUploadResult != null)
+    {
+        @if (jabatanUploadResult.SuccessfulImports != null && jabatanUploadResult.SuccessfulImports.Any())
+        {
+            <div class="alert alert-success" role="alert">
+                <strong>Jabatan Upload Successful!</strong> @jabatanUploadResult.SuccessfulImports.Count item(s) imported.
+            </div>
+        }
+
+        @if (jabatanUploadResult.FailedImports != null && jabatanUploadResult.FailedImports.Any())
+        {
+            <div class="alert alert-warning" role="alert">
+                <strong>Jabatan Upload with Warnings!</strong> @jabatanUploadResult.FailedImports.Count item(s) failed to import.
+                <ul>
+                    @foreach (var error in jabatanUploadResult.FailedImports)
+                    {
+                        <li>@error</li>
+                    }
+                </ul>
+            </div>
+        }
+
+        @if ((jabatanUploadResult.SuccessfulImports == null || !jabatanUploadResult.SuccessfulImports.Any()) && (jabatanUploadResult.FailedImports == null || !jabatanUploadResult.FailedImports.Any()))
+        {
+            <div class="alert alert-info" role="alert">
+                No Jabatan data imported or processed.
+            </div>
+        }
+    }
+
+    @if (cabangUploadResult != null)
+    {
+        @if (cabangUploadResult.SuccessfulImports != null && cabangUploadResult.SuccessfulImports.Any())
+        {
+            <div class="alert alert-success" role="alert">
+                <strong>Cabang Upload Successful!</strong> @cabangUploadResult.SuccessfulImports.Count item(s) imported.
+            </div>
+        }
+
+        @if (cabangUploadResult.FailedImports != null && cabangUploadResult.FailedImports.Any())
+        {
+            <div class="alert alert-warning" role="alert">
+                <strong>Cabang Upload with Warnings!</strong> @cabangUploadResult.FailedImports.Count item(s) failed to import.
+                <ul>
+                    @foreach (var error in cabangUploadResult.FailedImports)
+                    {
+                        <li>@error</li>
+                    }
+                </ul>
+            </div>
+        }
+
+        @if ((cabangUploadResult.SuccessfulImports == null || !cabangUploadResult.SuccessfulImports.Any()) && (cabangUploadResult.FailedImports == null || !cabangUploadResult.FailedImports.Any()))
+        {
+            <div class="alert alert-info" role="alert">
+                No Cabang data imported or processed.
+            </div>
+        }
+    }
+
+</div>
+
 <div class="row vh-50">
     <!-- Kiri: Jabatan + Cabang -->
     <div class="col-md-4 d-flex flex-column gap-3 h-100">
         <!-- Jabatan -->
         <div class="flex-fill overflow-auto border p-3 bg-white rounded shadow">
-            <div class="position-relative mb-3">
-                <h3>Jabatan</h3>
-                <button type="button" class="btn btn-success position-absolute" style="top: 0; right: 0;" data-bs-toggle="modal" data-bs-target="#uploadExcelModal">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+            <h3 class="mb-0">Jabatan</h3>
+            <div class="d-flex gap-2">
+                <a asp-controller="Jabatan" asp-action="DownloadExcel" class="btn btn-info">
+                    <i class="bi bi-download pe-2"></i> Excel
+                </a>
+                <button type="button" class="btn btn-success" 
+                        data-bs-toggle="modal" 
+                        data-bs-target="#uploadExcelModal" 
+                        data-upload-type="Jabatan">
                     <i class="bi bi-upload pe-2"></i>Excel
                 </button>
             </div>
+        </div>
             <hr>
             <table class="table table-sm table-striped">
                 <thead class="table-light">
@@ -42,11 +187,19 @@
 
         <!-- Cabang -->
         <div class="flex-fill overflow-auto border p-3 bg-white rounded shadow">
-            <div class="position-relative mb-3">
-                <h3>Cabang</h3>
-                <button type="button" class="btn btn-success position-absolute" style="top: 0; right: 0;" data-bs-toggle="modal" data-bs-target="#uploadExcelModal">
-                    <i class="bi bi-upload  pe-2"></i> Excel
-                </button>
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h3 class="mb-0">Cabang</h3>
+                <div class="d-flex gap-2">
+                    <a asp-controller="Cabang" asp-action="DownloadExcel" class="btn btn-info">
+                        <i class="bi bi-download pe-2"></i> Excel
+                    </a>
+                    <button type="button" class="btn btn-success"
+                            data-bs-toggle="modal"
+                            data-bs-target="#uploadExcelModal"
+                            data-upload-type="Cabang">
+                        <i class="bi bi-upload pe-2"></i>Excel
+                    </button>
+                </div>
             </div>
             <hr>
             <div class="table-responsive" style="max-height: 300px; overflow-y: auto;">
@@ -79,7 +232,20 @@
     <!-- Kanan: Pegawai -->
     <div class="col-md-8 h-100 d-flex">
         <div class="flex-fill overflow-auto border p-3 bg-white rounded shadow">
-            <h3>Pegawai</h3>
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h3 class="mb-0">Pegawai</h3>
+                <div class="d-flex gap-2">
+                    <a asp-controller="Pegawai" asp-action="DownloadExcel" class="btn btn-info">
+                        <i class="bi bi-download pe-2"></i> Excel
+                    </a>
+                    <button type="button" class="btn btn-success"
+                            data-bs-toggle="modal"
+                            data-bs-target="#uploadExcelModal"
+                            data-upload-type="Pegawai">
+                        <i class="bi bi-upload pe-2"></i>Excel
+                    </button>
+                </div>
+            </div>
             <hr>
             <div class="table-responsive" style="max-height: 400px; overflow-y: auto;">
                 <table class="table table-sm table-striped mb-0">
@@ -112,3 +278,40 @@
         </div>
     </div>
 </div>
+
+<!-- Modal for Excel Upload -->
+<div class="modal fade" id="uploadExcelModal" tabindex="-1" aria-labelledby="uploadExcelModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="uploadExcelModalLabel">Upload Excel</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <form id="uploadExcelForm" method="post" enctype="multipart/form-data">
+                <div class="modal-body">
+                    <input type="hidden" id="uploadType" name="uploadType" value="" />
+                    <div class="mb-3">
+                        <label for="fileInput" class="form-label">Choose Excel File</label>
+                        <input class="form-control" type="file" id="fileInput" name="file" required>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                    <button type="submit" class="btn btn-primary">Upload</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        $(document).ready(function () {
+            $('.upload-excel-btn').on('click', function () {
+                var uploadType = $(this).data('upload-type');
+                $('#uploadType').val(uploadType);
+                $('#uploadExcelForm').attr('action', '/Home/UploadExcel'); // All uploads go through HomeController
+            });
+        });
+    </script>
+}
