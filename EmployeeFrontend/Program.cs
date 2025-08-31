@@ -2,6 +2,13 @@ var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
 builder.Services.AddControllersWithViews();
+builder.Services.AddScoped<EmployeeFrontend.Services.CabangService>();
+builder.Services.AddScoped<EmployeeFrontend.Services.JabatanService>();
+builder.Services.AddScoped<EmployeeFrontend.Services.PegawaiService>();
+builder.Services.AddHttpClient("EmployeeApi", client =>
+{
+    client.BaseAddress = new Uri("http://localhost:5014/"); // Base URL of your backend API
+});
 
 var app = builder.Build();
 

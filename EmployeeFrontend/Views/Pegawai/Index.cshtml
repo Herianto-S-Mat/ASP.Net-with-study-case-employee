@@ -1,0 +1,54 @@
+@model IEnumerable<EmployeeFrontend.Models.PegawaiViewModel>
+
+@{ 
+    ViewData["Title"] = "Pegawai List";
+}
+<div class="container-fluid">
+    <!-- Kiri: Jabatan + Cabang -->
+    <div class="col">
+        <div class="flex-fill overflow-auto border p-3 bg-white rounded shadow">
+            <h1>Pegawai List</h1>
+
+            <p class="d-flex justify-content-end">
+                <a asp-action="Create" class="btn btn-primary">Create New</a>
+                <!-- Button untuk membuka modal -->
+            </p>
+            <hr>
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>@Html.DisplayNameFor(model => model.Kode)</th>
+                        <th>@Html.DisplayNameFor(model => model.Nama)</th>
+                        <th>@Html.DisplayNameFor(model => model.Cabang)</th>
+                        <th>@Html.DisplayNameFor(model => model.Jabatan)</th>
+                        <th>@Html.DisplayNameFor(model => model.TanggalMulaiKontrak)</th>
+                        <th>@Html.DisplayNameFor(model => model.TanggalHabisKontrak)</th>
+                        <th></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in Model)
+                    {
+                        <tr>
+                            <td>@Html.DisplayFor(modelItem => item.Kode)</td>
+                            <td>@Html.DisplayFor(modelItem => item.Nama)</td>
+                            <td>@Html.DisplayFor(modelItem => item.Cabang.Nama)</td>
+                            <td>@Html.DisplayFor(modelItem => item.Jabatan.Nama)</td>
+                            <td>@Html.DisplayFor(modelItem => item.TanggalMulaiKontrak)</td>
+                            <td>@Html.DisplayFor(modelItem => item.TanggalHabisKontrak)</td>
+                            <td class="d-flex justify-content-end">
+                                <a asp-action="Edit" asp-route-id="@item.Kode" class="btn btn-warning btn-sm m-2">Edit</a> 
+                                <div class=" m-2 border border-secondary"></div>
+                                <a asp-action="Delete" asp-route-id="@item.Kode" class="btn btn-danger btn-sm m-2">Delete</a>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+            <hr>
+            <button type="button" class="btn btn-success mt-5" data-bs-toggle="modal" data-bs-target="#uploadExcelModal">
+                <i class="bi bi-download  pe-2"></i> Excel
+            </button>
+        </div>
+    </div>
+</div>
