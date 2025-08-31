@@ -2,6 +2,7 @@ var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
 builder.Services.AddControllersWithViews();
+builder.Services.AddHttpClient<EmployeeFrontend.Services.IExcelService, EmployeeFrontend.Services.ExcelService>();
 builder.Services.AddScoped<EmployeeFrontend.Services.CabangService>();
 builder.Services.AddScoped<EmployeeFrontend.Services.JabatanService>();
 builder.Services.AddScoped<EmployeeFrontend.Services.PegawaiService>();

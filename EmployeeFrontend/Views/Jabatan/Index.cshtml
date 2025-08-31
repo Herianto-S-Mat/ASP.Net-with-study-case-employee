@@ -5,7 +5,19 @@
 }
 
 <div class="container-fluid">
-    <!-- Kiri: Jabatan + Cabang -->
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success" role="alert">
+            @TempData["SuccessMessage"]
+        </div>
+    }
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="alert alert-danger" role="alert">
+            @TempData["ErrorMessage"]
+        </div>
+    }
+
     <div class="col">
         <div class="flex-fill overflow-auto border p-3 bg-white rounded shadow">
             <h1>Jabatan List</h1>
@@ -13,6 +25,15 @@
             <p class="d-flex justify-content-end">
                 <a asp-action="Create" class="btn btn-primary">Create New</a>
             </p>
+
+            <div class="d-flex justify-content-between mb-3">
+                <form asp-action="UploadExcel" method="post" enctype="multipart/form-data" class="d-flex align-items-center">
+                    <input type="file" name="file" class="form-control me-2" />
+                    <button type="submit" class="btn btn-success">Upload Excel</button>
+                </form>
+                <a asp-action="DownloadExcel" class="btn btn-info">Download Excel</a>
+            </div>
+
             <hr>
             <table class="table">
                 <thead>
@@ -40,9 +61,6 @@
                 </tbody>
             </table>
             <hr>
-            <button type="button" class="btn btn-success mt-5" data-bs-toggle="modal" data-bs-target="#uploadExcelModal">
-                <i class="bi bi-download  pe-2"></i> Excel
-            </button>
         </div>
     </div>
 </div>

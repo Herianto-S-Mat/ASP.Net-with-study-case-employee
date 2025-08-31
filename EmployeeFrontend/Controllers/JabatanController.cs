@@ -7,10 +7,12 @@ namespace EmployeeFrontend.Controllers;
 public class JabatanController : Controller
 {
     private readonly JabatanService _jabatanService;
+    private readonly IExcelService _excelService;
 
-    public JabatanController(JabatanService jabatanService)
+    public JabatanController(JabatanService jabatanService, IExcelService excelService)
     {
         _jabatanService = jabatanService;
+        _excelService = excelService;
     }
 
     // GET: Jabatan
@@ -134,4 +136,45 @@ public class JabatanController : Controller
         var jabatan = await _jabatanService.GetJabatanByIdAsync(id); // Re-fetch to display on error
         return View(jabatan);
     }
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> UploadExcel(IFormFile file)
+    {
+        if (file == null || file.Length == 0)
+        {
+            TempData["ErrorMessage"] = "Please select a file to upload.";
+            return RedirectToAction(nameof(Index));
+        }
+
+        if (!file.FileName.EndsWith(".xlsx"))
+        {
+            TempData["ErrorMessage"] = "Invalid file type. Please upload an .xlsx file.";
+            return RedirectToAction(nameof(Index));
+        }
+
+        var success = await _excelService.UploadJabatanExcel(file);
+        if (success)
+        {
+            TempData["SuccessMessage"] = "Jabatan data uploaded successfully.";
+        }
+        else
+        {
+            TempData["ErrorMessage"] = "Failed to upload Jabatan data.";
+        }
+        return RedirectToAction(nameof(Index));
+    }
+
+    [HttpGet]
+    public async Task<IActionResult> DownloadExcel()
+    {
+        var fileBytes = await _excelService.DownloadJabatanExcel();
+        if (fileBytes == null || fileBytes.Length == 0)
+        {
+            TempData["ErrorMessage"] = "No Jabatan data to download.";
+            return RedirectToAction(nameof(Index));
+        }
+        return File(fileBytes, "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", "Jabatan.xlsx");
+    }
+}
 }

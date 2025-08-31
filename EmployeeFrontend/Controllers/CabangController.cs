@@ -7,10 +7,12 @@ namespace EmployeeFrontend.Controllers;
 public class CabangController : Controller
 {
     private readonly CabangService _cabangService;
+    private readonly IExcelService _excelService;
 
-    public CabangController(CabangService cabangService)
+    public CabangController(CabangService cabangService, IExcelService excelService)
     {
         _cabangService = cabangService;
+        _excelService = excelService;
     }
 
     // GET: Cabang
@@ -134,4 +136,17 @@ public class CabangController : Controller
         var cabang = await _cabangService.GetCabangByIdAsync(id); // Re-fetch to display on error
         return View(cabang);
     }
+
+    [HttpGet]
+    public async Task<IActionResult> DownloadExcel()
+    {
+        var fileBytes = await _excelService.DownloadCabangExcel();
+        if (fileBytes == null || fileBytes.Length == 0)
+        {
+            TempData["ErrorMessage"] = "No Cabang data to download.";
+            return RedirectToAction(nameof(Index));
+        }
+        return File(fileBytes, "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", "Cabang.xlsx");
+    }
+}
 }
